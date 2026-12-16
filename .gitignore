@@ -3,6 +3,7 @@ checkpoints/
 
 # Python virtual environment
 .venv/
+.venv310/
 venv/
 
 # Python cache

@@ -10,6 +10,7 @@ Struktur checkpoint (folder induk bisa diganti lewat env CKPT_DIR):
 Varian: "teks_saja" (rating kosong) atau "teks_rating" (rating diisi).
 """
 
+from ast import Raise
 import os
 import pickle
 from functools import lru_cache
@@ -31,8 +32,8 @@ LABELS = ["Negatif", "Netral", "Positif"]       # urutan id 0, 1, 2 di notebook
 DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 
-def folder(prefix, variant):
-    path = CKPT_DIR / f"{prefix}_{variant}_seed{SEED}"
+def folder(prefix):
+    path = CKPT_DIR / f"{prefix}"
     if not path.exists():
         raise FileNotFoundError(f"Checkpoint tidak ditemukan: {path}")
     return path
@@ -45,23 +46,24 @@ def load_tokenizer():
 
 
 @lru_cache(maxsize=None)
-def load_keras(prefix, variant):
-    return load_model(folder(prefix, variant) / "best_model.keras")
+def load_keras(prefix):
+    return load_model(folder(prefix) / "best_model.keras")
 
 
 @lru_cache(maxsize=None)
-def load_bert(variant):
-    path = folder("indobert", variant) / "best_model"
+def load_bert():
+    path = folder("indobert") / "best_model"
     try:
         tokenizer = AutoTokenizer.from_pretrained(path)
     except Exception:
-        tokenizer = AutoTokenizer.from_pretrained(BERT_NAME)
+        # tokenizer = AutoTokenizer.from_pretrained(BERT_NAME)
+        raise FileNotFoundError(f"Tokenizer IndoBERT tidak ditemukan: {path}")
     model = AutoModelForSequenceClassification.from_pretrained(path).to(DEVICE).eval()
     return tokenizer, model
 
 
-def predict_keras(prefix, variant, text, rating):
-    model = load_keras(prefix, variant)
+def predict_keras(prefix, text, rating):
+    model = load_keras(prefix)
     sequence = load_tokenizer().texts_to_sequences([text])
     inputs = {"teks": pad_sequences(sequence, maxlen=int(model.inputs[0].shape[1]))}
     if rating is not None:
@@ -101,9 +103,9 @@ def predict_all(text, rating=None):
         variant, bert_text = "teks_rating", build_text_with_rating(text, rating)
 
     return {
-        "LSTM": to_dict(predict_keras("lstm", variant, clean, rating)),
+        "LSTM": to_dict(predict_keras("lstm", clean, rating)),
         "IndoBERT": to_dict(predict_bert(variant, bert_text)),
-        "CNN-BiLSTM": to_dict(predict_keras("cnn_bilstm", variant, clean, rating)),
+        "CNN-BiLSTM": to_dict(predict_keras("cnn_bilstm", clean, rating)),
     }
 
 
