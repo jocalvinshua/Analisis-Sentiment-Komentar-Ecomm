@@ -1,12 +1,10 @@
 import gradio as gr
+from inference import warmup, predict_all
+
+warmup()
 
 def predict(text):
-    # Contoh hasil prediksi
-    lstm_result = {"Positif": 0.94}
-
-    indobert_result = {"Netral": 0.01}
-
-    cnn_result = {"Negatif": 0.01}
+    lstm_result, indobert_result, cnn_result = predict_all(text)
 
     return lstm_result, indobert_result, cnn_result
 

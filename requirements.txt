@@ -1,0 +1,15 @@
+# Deep Learning
+tensorflow==2.21.0
+keras==3.13.2
+torch==2.15.0
+
+# NLP - Transformer
+transformers==5.27.1
+
+# Data Processing
+numpy
+pandas
+scikit-learn
+
+# Demo Interface
+gradio
