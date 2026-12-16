@@ -291,6 +291,8 @@ Buka alamat lokal yang ditampilkan pada terminal untuk mengakses aplikasi demons
 
 ### Cara Menggunakan
 
+<img src="assets\gambar_layar_utama.png" alt="gambar-layar-utama" width="400" height="300">
+
 1. Masukkan komentar pelanggan berbahasa Indonesia pada kolom teks.
 2. Klik tombol prediksi.
 3. Sistem melakukan preprocessing terhadap komentar.
